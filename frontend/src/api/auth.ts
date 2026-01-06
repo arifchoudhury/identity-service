@@ -1,4 +1,4 @@
-import type { AuthResponse, RefreshTokenResponse, SSOAuthUrlResponse } from "@/features/auth/types";
+import type { AuthResponse, RefreshTokenResponse } from "@/features/auth/types";
 import { API_BASE_URL } from "@/lib/constants";
 
 export async function login(email: string, password: string): Promise<AuthResponse> {

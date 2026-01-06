@@ -38,7 +38,7 @@ export async function fetchWithAuth(
 
       return fetchWithAuth(path, {
         ...options,
-        _retried: true, // 👈 critical
+        _retried: true,
       });
     } catch (err) {
       // refresh failed → session is dead
