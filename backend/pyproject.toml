@@ -1,0 +1,22 @@
+[tool.poetry]
+name = "auth-bff"
+version = "0.1.0"
+description = "Auth BFF service"
+authors = ["You <you@example.com>"]
+package-mode = false
+
+[tool.poetry.dependencies]
+python = "^3.13"
+fastapi = "^0.124.4"
+uvicorn = "^0.38.0"
+pydantic = {version = "^2.12.5", extras = ["email"]}
+pydantic-settings = "^2.12.0"
+python-jose = "^3.5.0"
+PyJWT = "^2.9.0"
+cryptography = "^46.0.0"
+bcrypt = "^5.0.0"
+supabase = "^2.27.0"
+google-cloud-firestore = "^2.22.0"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^8"
