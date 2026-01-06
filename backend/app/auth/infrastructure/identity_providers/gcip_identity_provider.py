@@ -1,8 +1,9 @@
 # app/auth/infrastructure/identity_providers/gcip_identity_provider.py
 
+from functools import lru_cache
+
 import httpx
 import jwt
-from functools import lru_cache
 from jwt import PyJWKClient
 
 from app.auth.domain.entities.user import IdentityProviderUser
@@ -39,9 +40,7 @@ class GCIPIdentityProvider(IdentityProvider):
         claims = self._verify_firebase_token(id_token)
 
         return IdentityProviderUser.create(
-            user_id=claims["sub"],
-            email=claims["email"],
-            provider="google"
+            user_id=claims["sub"], email=claims["email"], provider="google"
         )
 
     async def _sign_in(self, email: str, password: str) -> dict:
@@ -51,11 +50,14 @@ class GCIPIdentityProvider(IdentityProvider):
         )
 
         async with httpx.AsyncClient() as client:
-            resp = await client.post(url, json={
-                "email": email,
-                "password": password,
-                "returnSecureToken": True,
-            })
+            resp = await client.post(
+                url,
+                json={
+                    "email": email,
+                    "password": password,
+                    "returnSecureToken": True,
+                },
+            )
 
         if resp.status_code != 200:
             raise ValueError("GCIP authentication failed")
@@ -84,7 +86,7 @@ class GCIPIdentityProvider(IdentityProvider):
         Exchange authorization code with Google OAuth, then verify with Identity Platform
         """
         token_url = "https://oauth2.googleapis.com/token"
-        
+
         token_payload = {
             "code": code,
             "client_id": settings.gcip_oauth_client_id,
@@ -100,7 +102,7 @@ class GCIPIdentityProvider(IdentityProvider):
             raise ValueError(f"Google token exchange failed: {token_resp.text}")
 
         token_data = token_resp.json()
-        
+
         id_token = token_data.get("id_token")
         if not id_token:
             raise ValueError("No ID token in Google response")
@@ -108,9 +110,7 @@ class GCIPIdentityProvider(IdentityProvider):
         claims = self._verify_oauth_token(id_token)
 
         return IdentityProviderUser.create(
-            user_id=claims["sub"],
-            email=claims["email"],
-            provider="google"
+            user_id=claims["sub"], email=claims["email"], provider="google"
         )
 
     def _verify_firebase_token(self, id_token: str) -> dict:
@@ -134,7 +134,7 @@ class GCIPIdentityProvider(IdentityProvider):
             signing_key.key,
             algorithms=["RS256"],
             audience=settings.gcip_oauth_client_id,  # OAuth client ID
-            issuer="https://accounts.google.com",     # Google OAuth issuer
+            issuer="https://accounts.google.com",  # Google OAuth issuer
         )
 
     @staticmethod

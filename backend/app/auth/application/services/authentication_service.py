@@ -1,23 +1,14 @@
-from app.auth.domain.entities.user import IdentityProviderUser, User
-from app.auth.domain.entities.refresh_token import RefreshToken
-from datetime import datetime, timezone
 import hashlib
+from datetime import UTC, datetime
+
+from app.auth.application.models.login import LoginResult
 from app.auth.application.models.refresh import RefreshResult
 from app.auth.application.services.jwt_token_service import TokenService
-
-
+from app.auth.domain.entities.refresh_token import RefreshToken
+from app.auth.domain.entities.user import IdentityProviderUser, User
 from app.auth.domain.interfaces.identity_provider import IdentityProvider
-
-
-from app.auth.domain.entities.user import (
-    IdentityProviderUser,
-    User,
-)
-from app.auth.domain.interfaces.identity_provider import IdentityProvider
-from app.auth.domain.interfaces.user_repository import UserRepository
-from app.auth.application.services.jwt_token_service import TokenService
-from app.auth.application.models.login import LoginResult
 from app.auth.domain.interfaces.refresh_token_repository import RefreshTokenRepository
+from app.auth.domain.interfaces.user_repository import UserRepository
 from app.settings import settings
 
 
@@ -39,8 +30,9 @@ class AuthenticationService:
         email: str,
         password: str,
     ) -> LoginResult:
-
-        identity_user: IdentityProviderUser | None = await self.identity_provider.login_with_credentials(email, password)
+        identity_user: (
+            IdentityProviderUser | None
+        ) = await self.identity_provider.login_with_credentials(email, password)
 
         if not identity_user:
             return LoginResult(
@@ -64,7 +56,7 @@ class AuthenticationService:
                     email=identity_user.email,
                     provider=identity_user.provider,
                     external_id=identity_user.id,
-                    role="default", 
+                    role="default",
                     permissions=[],
                 )
             )
@@ -86,7 +78,9 @@ class AuthenticationService:
     async def logout(self, raw_refresh_token: str) -> None:
         token_hash = hashlib.sha256(raw_refresh_token.encode()).hexdigest()
 
-        refresh_token: RefreshToken | None = await self.refresh_token_repository.get_valid(token_hash)
+        refresh_token: RefreshToken | None = await self.refresh_token_repository.get_valid(
+            token_hash
+        )
         if not refresh_token:
             # already revoked or invalid → idempotent logout
             return
@@ -96,16 +90,16 @@ class AuthenticationService:
     async def refresh(self, raw_refresh_token: str) -> RefreshResult:
         token_hash = hashlib.sha256(raw_refresh_token.encode()).hexdigest()
 
-        refresh_token: RefreshToken | None = await self.refresh_token_repository.get_valid(token_hash)
+        refresh_token: RefreshToken | None = await self.refresh_token_repository.get_valid(
+            token_hash
+        )
         if not refresh_token:
             raise ValueError("Invalid refresh token")
 
-        if refresh_token.expires_at < datetime.now(tz=timezone.utc):
+        if refresh_token.expires_at < datetime.now(tz=UTC):
             raise ValueError("Expired refresh token")
 
-        user: User | None = await self.user_repository.get_by_id(
-            refresh_token.user_id
-        )
+        user: User | None = await self.user_repository.get_by_id(refresh_token.user_id)
         if not user:
             raise ValueError("User not found")
 
@@ -165,4 +159,3 @@ class AuthenticationService:
             access_token=access_token,
             refresh_token=raw_refresh,
         )
-        

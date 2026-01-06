@@ -1,9 +1,13 @@
 from abc import ABC, abstractmethod
+
 from app.auth.domain.entities.user import IdentityProviderUser
+
 
 class IdentityProvider(ABC):
     @abstractmethod
-    async def login_with_credentials(self, email: str, password: str) -> IdentityProviderUser | None:
+    async def login_with_credentials(
+        self, email: str, password: str
+    ) -> IdentityProviderUser | None:
         """Authenticate user and return domain User"""
         pass
 
@@ -11,13 +15,11 @@ class IdentityProvider(ABC):
     async def get_sso_authorization_url(
         self,
         provider: str,
-    ) -> str:
-        ...
+    ) -> str: ...
 
     @abstractmethod
     async def verify_sso(
         self,
         provider: str,
         code: str,
-    ) -> IdentityProviderUser | None:
-        ...
+    ) -> IdentityProviderUser | None: ...

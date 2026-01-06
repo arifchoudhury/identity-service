@@ -1,6 +1,8 @@
-from app.auth.domain.interfaces.user_repository import UserRepository
 from google.cloud.firestore_v1.async_client import AsyncClient
+
 from app.auth.domain.entities.user import User
+from app.auth.domain.interfaces.user_repository import UserRepository
+
 
 class FirestoreUserRepository(UserRepository):
     def __init__(
@@ -17,8 +19,7 @@ class FirestoreUserRepository(UserRepository):
         external_id: str,
     ) -> User | None:
         query = (
-            self.collection
-            .where("provider", "==", provider)
+            self.collection.where("provider", "==", provider)
             .where("external_id", "==", external_id)
             .limit(1)
         )

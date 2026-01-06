@@ -1,14 +1,17 @@
 from google.cloud.firestore_v1.async_client import AsyncClient
 
-from app.auth.application.services.jwt_token_service import TokenService
 from app.auth.application.services.authentication_service import AuthenticationService
-from app.auth.infrastructure.identity_providers.local_identity_provider import LocalIdentityProvider
+from app.auth.application.services.jwt_token_service import TokenService
+
 # from app.auth.infrastructure.identity_providers.supabase_identity_provider import SupabaseIdentityProvider
 from app.auth.infrastructure.identity_providers.gcip_identity_provider import GCIPIdentityProvider
+from app.auth.infrastructure.identity_providers.local_identity_provider import LocalIdentityProvider
+from app.auth.infrastructure.repositories.firestore_refresh_token_repository import (
+    FirestoreRefreshTokenRepository,
+)
 from app.auth.infrastructure.repositories.firestore_user_repository import FirestoreUserRepository
 from app.auth.security.key_store import KeyStore
 from app.settings import settings
-from app.auth.infrastructure.repositories.firestore_refresh_token_repository import FirestoreRefreshTokenRepository
 
 # Application-scoped singletons (created once)
 key_store: KeyStore = KeyStore(
@@ -20,8 +23,8 @@ firestore_client: AsyncClient = AsyncClient(
     project=settings.gcip_project_id,
 )
 
-def get_identity_provider() -> LocalIdentityProvider  | GCIPIdentityProvider:
 
+def get_identity_provider() -> LocalIdentityProvider | GCIPIdentityProvider:
     selected_auth_provider = settings.auth_provider.lower()
 
     if selected_auth_provider == "gcip":
@@ -39,17 +42,17 @@ def get_identity_provider() -> LocalIdentityProvider  | GCIPIdentityProvider:
     else:
         raise ValueError(f"Unsupported auth provider: {settings.auth_provider}")
 
+
 def get_user_repository() -> FirestoreUserRepository:
     return FirestoreUserRepository(
         client=firestore_client,
         collection_name="users",
     )
 
+
 def get_refresh_token_repository() -> FirestoreRefreshTokenRepository:
-    return FirestoreRefreshTokenRepository(
-        client=firestore_client,
-        collection="refresh_tokens"
-    )
+    return FirestoreRefreshTokenRepository(client=firestore_client, collection="refresh_tokens")
+
 
 def get_authentication_service() -> AuthenticationService:
     return AuthenticationService(

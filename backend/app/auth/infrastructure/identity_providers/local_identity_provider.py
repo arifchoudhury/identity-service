@@ -1,6 +1,8 @@
 import bcrypt
-from app.auth.domain.interfaces.identity_provider import IdentityProvider
+
 from app.auth.domain.entities.user import IdentityProviderUser
+from app.auth.domain.interfaces.identity_provider import IdentityProvider
+
 
 class LocalIdentityProvider(IdentityProvider):
     def __init__(self):
@@ -8,22 +10,18 @@ class LocalIdentityProvider(IdentityProvider):
             "admin@demo.com": {
                 "id": "admin_123",
                 "email": "admin@demo.com",
-                "password_hash": bcrypt.hashpw(
-                    "password123".encode(),
-                    bcrypt.gensalt()
-                ),
+                "password_hash": bcrypt.hashpw(b"password123", bcrypt.gensalt()),
             },
             "user@demo.com": {
                 "id": "user_456",
                 "email": "user@demo.com",
-                "password_hash": bcrypt.hashpw(
-                    "password123".encode(),
-                    bcrypt.gensalt()
-                ),
-            }
+                "password_hash": bcrypt.hashpw(b"password123", bcrypt.gensalt()),
+            },
         }
 
-    async def login_with_credentials(self, email: str, password: str) -> IdentityProviderUser | None:
+    async def login_with_credentials(
+        self, email: str, password: str
+    ) -> IdentityProviderUser | None:
         user = self.users.get(email)
         if not user:
             return None

@@ -1,5 +1,7 @@
 from abc import ABC, abstractmethod
+
 from app.auth.domain.entities.user import User
+
 
 class UserRepository(ABC):
     @abstractmethod
@@ -7,19 +9,16 @@ class UserRepository(ABC):
         self,
         provider: str,
         external_id: str,
-    ) -> User | None:
-        ...
+    ) -> User | None: ...
 
     @abstractmethod
     async def create(
         self,
         user: User,
-    ) -> User:
-        ...
+    ) -> User: ...
 
     @abstractmethod
     async def get_by_id(
         self,
         user_id: str,
-    ) -> User | None:
-        ...
+    ) -> User | None: ...

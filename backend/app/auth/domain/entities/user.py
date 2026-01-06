@@ -1,9 +1,10 @@
 from pydantic import BaseModel, EmailStr
 
+
 class IdentityProviderUser(BaseModel):
     id: str
     email: EmailStr
-    provider: str # google | microsoft | email
+    provider: str  # google | microsoft | email
 
     @classmethod
     def create(cls, user_id: str, email: str, provider: str) -> "IdentityProviderUser":

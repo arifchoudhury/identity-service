@@ -1,6 +1,7 @@
 from pydantic import Field
 from pydantic_settings import BaseSettings
 
+
 class Settings(BaseSettings):
     env: str = "local"
 
@@ -27,5 +28,6 @@ class Settings(BaseSettings):
     class Config:
         env_file = ".env"
         env_prefix = ""
+
 
 settings = Settings()

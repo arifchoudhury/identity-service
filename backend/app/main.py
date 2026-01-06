@@ -1,10 +1,10 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.settings import settings
 from app.auth.presentation.routers.credentials_router import router as credentials_router
 from app.auth.presentation.routers.jwks_router import router as jwks_router
 from app.auth.presentation.routers.sso_router import router as sso_router
+from app.settings import settings
 from app.users.presentation.routers.me_router import router as me_router
 
 

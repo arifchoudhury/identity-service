@@ -1,8 +1,8 @@
-import hashlib
 from google.cloud.firestore_v1.async_client import AsyncClient
 
 from app.auth.domain.entities.refresh_token import RefreshToken
 from app.auth.domain.interfaces.refresh_token_repository import RefreshTokenRepository
+
 
 class FirestoreRefreshTokenRepository(RefreshTokenRepository):
     def __init__(self, client: AsyncClient, collection="refresh_tokens"):
@@ -15,8 +15,7 @@ class FirestoreRefreshTokenRepository(RefreshTokenRepository):
 
     async def get_valid(self, token_hash: str) -> RefreshToken | None:
         query = (
-            self.collection
-            .where("token_hash", "==", token_hash)
+            self.collection.where("token_hash", "==", token_hash)
             .where("revoked", "==", False)
             .limit(1)
         )

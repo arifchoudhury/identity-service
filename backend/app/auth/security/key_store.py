@@ -1,17 +1,19 @@
 import base64
+
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
+
 
 class KeyStore:
     def __init__(self, pem: str, kid: str):
         # Check if the PEM is base64-encoded and decode if necessary
-        if not pem.startswith('-----BEGIN'):
+        if not pem.startswith("-----BEGIN"):
             try:
                 # Decode base64-encoded PEM
-                pem = base64.b64decode(pem).decode('utf-8')
+                pem = base64.b64decode(pem).decode("utf-8")
             except Exception as e:
-                raise ValueError(f"Invalid PEM format: not valid base64 or PEM: {e}")
-        
+                raise ValueError(f"Invalid PEM format: not valid base64 or PEM: {e}") from None
+
         self._private_key = serialization.load_pem_private_key(
             pem.encode(),
             password=None,
@@ -35,19 +37,27 @@ class KeyStore:
         """
         public_numbers = self._private_key.public_key().public_numbers()
 
-        n = base64.urlsafe_b64encode(
-            public_numbers.n.to_bytes(
-                (public_numbers.n.bit_length() + 7) // 8,
-                "big",
+        n = (
+            base64.urlsafe_b64encode(
+                public_numbers.n.to_bytes(
+                    (public_numbers.n.bit_length() + 7) // 8,
+                    "big",
+                )
             )
-        ).rstrip(b"=").decode("utf-8")
+            .rstrip(b"=")
+            .decode("utf-8")
+        )
 
-        e = base64.urlsafe_b64encode(
-            public_numbers.e.to_bytes(
-                (public_numbers.e.bit_length() + 7) // 8,
-                "big",
+        e = (
+            base64.urlsafe_b64encode(
+                public_numbers.e.to_bytes(
+                    (public_numbers.e.bit_length() + 7) // 8,
+                    "big",
+                )
             )
-        ).rstrip(b"=").decode("utf-8")
+            .rstrip(b"=")
+            .decode("utf-8")
+        )
 
         return {
             "keys": [
