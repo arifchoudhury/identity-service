@@ -115,3 +115,5 @@ instance/
 .AppleDesktop
 Network Trash Folder
 Temporary
+
+.ruff*

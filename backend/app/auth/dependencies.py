@@ -3,7 +3,6 @@ from google.cloud.firestore_v1.async_client import AsyncClient
 from app.auth.application.services.authentication_service import AuthenticationService
 from app.auth.application.services.jwt_token_service import TokenService
 
-# from app.auth.infrastructure.identity_providers.supabase_identity_provider import SupabaseIdentityProvider
 from app.auth.infrastructure.identity_providers.gcip_identity_provider import GCIPIdentityProvider
 from app.auth.infrastructure.identity_providers.local_identity_provider import LocalIdentityProvider
 from app.auth.infrastructure.repositories.firestore_refresh_token_repository import (
@@ -34,11 +33,6 @@ def get_identity_provider() -> LocalIdentityProvider | GCIPIdentityProvider:
         )
     elif selected_auth_provider == "local":
         return LocalIdentityProvider()
-    # elif selected_auth_provider == "supabase":
-    #     return SupabaseIdentityProvider(
-    #         url=settings.supabase_url,
-    #         anon_key=settings.supabase_anon_key,
-    #     )
     else:
         raise ValueError(f"Unsupported auth provider: {settings.auth_provider}")
 
